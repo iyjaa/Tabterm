@@ -1,14 +1,14 @@
 {
   "$schema": "schema/schema.json",
-  "id": "com.rk.demo",
-  "name": "Extension template",
-  "mainClass": "com.rk.demo.Main",
+  "id": "com.rk.tabbed.terminal",
+  "name": "Tabbed Terminal",
+  "mainClass": "com.rk.tabbed.terminal.Main",
   "version": "1.0.0",
-  "description": "A demo extension template project",
+  "description": "A plugin to add tabbed terminal support to Xed-Editor",
   "author": {
-    "displayName": "Unknown"
+    "displayName": "RohitKushvaha01"
   },
-  "minAppVersion": 87,
-  "maxAppVersion": 87,
-  "repository": "https://github.com/Xed-Editor/Extension-Template"
+  "minAppVersion": 92,
+  "maxAppVersion": 92,
+  "repository": "https://github.com/Xed-Editor/TabbedTerminal"
 }
