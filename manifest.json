@@ -1,9 +1,9 @@
 {
   "$schema": "schema/schema.json",
   "id": "com.rk.tabbed.terminal",
-  "name": "Tabbed Terminal",
+  "name": "Tabbed Terminal (BETA)",
   "mainClass": "com.rk.tabbed.terminal.Main",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A plugin to add tabbed terminal support to Xed-Editor",
   "author": {
     "displayName": "RohitKushvaha01",
