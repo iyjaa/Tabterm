@@ -1,36 +1,16 @@
-# Xed-Editor Extension Template
+# Tabbed Terminal
 
-This repository is a starting point for building extensions for **Xed-Editor (Karbon)**.
-It includes a ready-to-use template, build scripts, and a simple folder structure so you can focus on writing your extension instead of setting up the environment.
+This is a extension for xed-editor that adds tabbed terminal support in the app
 
-> [!TIP]
-> See the [documentation](https://xed-editor.github.io/Xed-Docs/docs/extensions) page for more details about creating and managing extensions for Xed-Editor.
 
----
-
-## Getting Started
+## COMPILING FROM SOURCE
 
 ### 1. Clone the Template
 
 ```bash
-git clone https://github.com/Xed-Editor/Extension-Template
+git clone [https://github.com/Xed-Editor/Extension-Template](https://github.com/Xed-Editor/TabbedTerminal)
 cd Extension-Template
 ```
-
----
-
-### 2. Configure Your Extension
-
-Before building, update the following in `manifest.json`:
-
-* `name` – your extension’s name
-* `version` – version of your extension
-* `author` – Developer of the extension
-
->[!WARNING]
-If you rename the main class or move it to another package/folder, **you must update the `mainClass` field in `manifest.json`**, or the extension will not load.
-
----
 
 ### 3. Build the Extension
 
@@ -40,13 +20,11 @@ To build the extension in **debug mode**, run:
 ./compileDebug
 ```
 
-(You can create your own release script later if needed.)
-
 ---
 
 ### 4. Find the Output
 
-After a successful build, your extension package will be created here:
+After a successful build, the extension package will be created here:
 
 ```
 output/YourExtensionName.zip
