@@ -6,9 +6,10 @@
   "version": "1.0.0",
   "description": "A plugin to add tabbed terminal support to Xed-Editor",
   "author": {
-    "displayName": "RohitKushvaha01"
+    "displayName": "RohitKushvaha01",
+    "github": "RohitKushvaha01"
   },
-  "minAppVersion": 92,
-  "maxAppVersion": 92,
+  "minAppVersion": 93,
+  "maxAppVersion": 95,
   "repository": "https://github.com/Xed-Editor/TabbedTerminal"
 }
