@@ -114,7 +114,11 @@ tasks.register<DefaultTask>("downloadLatestJar") {
 
         val remoteUpdatedAt: String
         try {
-            val json = URL(API_URL).readText()
+            val conn = URL(API_URL).openConnection()
+			System.getenv("GITHUB_TOKEN")?.let {
+				conn.setRequestProperty("Authorization", "Bearer $it")
+			}
+			val json = conn.getInputStream().bufferedReader().use { it.readText() }
             val releaseMap = Gson().fromJson(json, Map::class.java) as Map<String, Any>
             remoteUpdatedAt = releaseMap["updated_at"] as String
         } catch (e: Exception) {
