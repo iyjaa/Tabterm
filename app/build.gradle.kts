@@ -1,6 +1,6 @@
 import com.google.gson.Gson
-import java.net.URL
 import com.google.gson.JsonObject
+import java.net.URL
 
 plugins {
     alias(libs.plugins.android.application)
@@ -22,11 +22,12 @@ android {
 
     buildTypes {
         release {
-            // If you plan to enable ProGuard, then make sure to add @Keep on the main class. Otherwise, Xed-Editor won't be able to find it.
+            // If you plan to enable ProGuard, then make sure to add @Keep on the main class.
+            // Otherwise, Xed-Editor won't be able to find it.
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
     }
@@ -36,18 +37,16 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
     kotlin { jvmToolchain(21) }
-    buildFeatures {
-        compose = true
-    }
+    buildFeatures { compose = true }
 }
-
 
 // Always try to match the versions of library to the versions used in Xed-Editor
 dependencies {
     // Xed-Editor extension SDK, required to interact with the application, do NOT remove
     compileOnly(files("libs/sdk.jar"))
 
-    // If a library is used in Xed-Editor and your extension is common, then you should use compileOnly. Otherwise, it slows down the app.
+    // If a library is used in Xed-Editor and your extension is common, then you should use
+    // compileOnly. Otherwise, it slows down the app.
     compileOnly(libs.androidx.appcompat)
     compileOnly(libs.material)
     compileOnly(libs.androidx.constraintlayout)
@@ -115,10 +114,10 @@ tasks.register<DefaultTask>("downloadLatestJar") {
         val remoteUpdatedAt: String
         try {
             val conn = URL(API_URL).openConnection()
-			System.getenv("GITHUB_TOKEN")?.let {
-				conn.setRequestProperty("Authorization", "Bearer $it")
-			}
-			val json = conn.getInputStream().bufferedReader().use { it.readText() }
+            System.getenv("GITHUB_TOKEN")?.let {
+                conn.setRequestProperty("Authorization", "Bearer $it")
+            }
+            val json = conn.getInputStream().bufferedReader().use { it.readText() }
             val releaseMap = Gson().fromJson(json, Map::class.java) as Map<String, Any>
             remoteUpdatedAt = releaseMap["updated_at"] as String
         } catch (e: Exception) {
@@ -126,11 +125,12 @@ tasks.register<DefaultTask>("downloadLatestJar") {
             throw GradleException("Could not check latest release timestamp.", e)
         }
 
-        val storedUpdatedAt = if (timestampFile.get().asFile.exists()) {
-            timestampFile.get().asFile.readText().trim()
-        } else {
-            null
-        }
+        val storedUpdatedAt =
+            if (timestampFile.get().asFile.exists()) {
+                timestampFile.get().asFile.readText().trim()
+            } else {
+                null
+            }
 
         if (remoteUpdatedAt == storedUpdatedAt) {
             println("✅ $ASSET_NAME is up to date (Timestamp: $remoteUpdatedAt). Skipping download.")
@@ -172,16 +172,19 @@ tasks.register<Zip>("createFinalZip") {
     description = "Archives the generated APK files into a single ZIP file."
     group = "build"
 
-    val apkFiles = layout.buildDirectory
-        .dir("outputs/apk")
-        .get()
-        .asFile
-        .walk()
-        .filter { it.extension == "apk" }
-        .toList()
+    val apkFiles =
+        layout.buildDirectory
+            .dir("outputs/apk")
+            .get()
+            .asFile
+            .walk()
+            .filter { it.extension == "apk" }
+            .toList()
 
     if (apkFiles.size > 1) {
-        throw GradleException("multiple apk files detected, this build system canot handle multiple apk files")
+        throw GradleException(
+            "multiple apk files detected, this build system canot handle multiple apk files"
+        )
     }
 
     if (apkFiles.isEmpty()) {
@@ -196,9 +199,7 @@ tasks.register<Zip>("createFinalZip") {
         Gson().fromJson(text, JsonObject::class.java)
     }
 
-    val extensionName: String by lazy {
-        manifestJson.get("name").asString
-    }
+    val extensionName: String by lazy { manifestJson.get("name").asString }
 
     val iconFile = File(rootDir, "icon.png")
     val readmeFile = File(rootDir, "README.md")
@@ -214,4 +215,3 @@ tasks.register<Zip>("createFinalZip") {
 
     destinationDirectory.set(File(rootDir, "output"))
 }
-

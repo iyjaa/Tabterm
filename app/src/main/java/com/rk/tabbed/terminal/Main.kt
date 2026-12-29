@@ -27,21 +27,22 @@ class Main(context: ExtensionContext) : ExtensionAPI(context) {
     private var scope: CoroutineScope? = null
     private var builtIn: Command? = null
 
-    private val command = object : Command() {
-        override val id: String = BUILT_IN
+    private val command =
+        object : Command() {
+            override val id: String = BUILT_IN
 
-        override fun getLabel(): String = "Terminal"
+            override fun getLabel(): String = "Terminal"
 
-        override fun getIcon(): Icon = Icon.ResourceIcon(com.rk.resources.drawables.terminal)
+            override fun getIcon(): Icon = Icon.ResourceIcon(com.rk.resources.drawables.terminal)
 
-        override fun execute(context: ActionContext) {
-            if (com.rk.exec.isTerminalInstalled()) {
-                openTab()
-            } else {
-                builtIn?.perform(context)
+            override fun execute(context: ActionContext) {
+                if (com.rk.exec.isTerminalInstalled()) {
+                    openTab()
+                } else {
+                    builtIn?.perform(context)
+                }
             }
         }
-    }
 
     private fun openTab() {
         val tabManager = MainActivity.instance?.viewModel?.tabManager ?: return

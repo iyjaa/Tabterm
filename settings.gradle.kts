@@ -25,5 +25,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Extension-Template"
+
 include(":app")
- 
