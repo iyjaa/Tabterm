@@ -8,7 +8,7 @@ recreated from the Tabbed Terminal extension
 ### 1. Clone the Template
 
 ```bash
-git clone [https://github.com/Xed-Editor/Extension-Template](https://github.com/Xed-Editor/TabbedTerminal)
+git clone https://github.com/iyjaa/Taberm Ekstension-Template
 cd Extension-Template
 ```
 
