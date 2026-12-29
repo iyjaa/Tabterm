@@ -33,7 +33,7 @@ class Main(context: ExtensionContext) : ExtensionAPI(context) {
 
             override fun getLabel(): String = "Terminal"
 
-            override fun getIcon(): Icon = Icon.ResourceIcon(com.rk.resources.drawables.terminal)
+            override fun getIcon(): Icon = builtIn?.getIcon() ?: Icon.VectorIcon(LucideTerminal)
 
             override fun execute(context: ActionContext) {
                 if (com.rk.exec.isTerminalInstalled()) {
