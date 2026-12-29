@@ -30,9 +30,9 @@ class Main(context: ExtensionContext) : ExtensionAPI(context) {
     private val command = object : Command() {
         override val id: String = BUILT_IN
 
-        override fun getLabel(): String = "Terminal Tab"
+        override fun getLabel(): String = "Terminal"
 
-        override fun getIcon(): Icon = Icon.VectorIcon(LucideTerminal)
+        override fun getIcon(): Icon = Icon.ResourceIcon(com.rk.resources.drawables.terminal)
 
         override fun execute(context: ActionContext) {
             if (com.rk.exec.isTerminalInstalled()) {

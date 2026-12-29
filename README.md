@@ -3,6 +3,16 @@
 This is a extension for xed-editor that adds tabbed terminal support in the app
 recreated from the Tabbed Terminal extension
 
+## Known limitation
+
+Right after Xed-Editor starts, tapping Terminal may open the built-in
+terminal instead of a tab. Xed loads extensions in the background after
+the app has started, and the extension cannot change anything until it
+is loaded. Wait a few seconds, then tap Terminal again.
+
+The welcome screen may also keep showing the old label or icon until it
+is redrawn.
+
 ## COMPILING FROM SOURCE
 
 ### 1. Clone the Template
