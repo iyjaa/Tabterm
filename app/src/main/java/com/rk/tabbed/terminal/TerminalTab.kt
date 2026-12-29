@@ -42,7 +42,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class TerminalTab(private val sessionName: String, private val workDir: String? = null) : Tab() {
-    override val name: String = "Terminal"
+    override val name: String = sessionName
     override val icon: ImageVector = LucideTerminal
     override var title: String by mutableStateOf(sessionName)
 

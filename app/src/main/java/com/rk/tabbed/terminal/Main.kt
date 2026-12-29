@@ -15,8 +15,6 @@ private const val BUILT_IN = "global.terminal"
 @Keep
 @Suppress("unused")
 class Main(context: ExtensionContext) : ExtensionAPI(context) {
-    private var counter = 0
-
     private val command = object : Command() {
         override val id: String = "tabbed_terminal"
 
@@ -26,19 +24,29 @@ class Main(context: ExtensionContext) : ExtensionAPI(context) {
 
         override fun execute(context: ActionContext) {
             if (com.rk.exec.isTerminalInstalled()) {
-                MainActivity.instance?.viewModel?.tabManager?.addTab(
-                    TerminalTab("Tab ${++counter}"),
+                val tabManager = MainActivity.instance?.viewModel?.tabManager ?: return
+                val used = tabManager.tabs.map { it.name }.toSet()
+                val number = generateSequence(1) { it + 1 }.first { "Tab $it" !in used }
+                tabManager.addTab(
+                    TerminalTab("Tab $number"),
                     switchToTab = true,
                     checkDuplicate = false,
                 )
             } else {
-                // Terminal belum terpasang: buka terminal bawaan untuk instalasi
                 CommandProvider.getForId(BUILT_IN)?.perform(context)
             }
         }
     }
 
+    private fun removeStale() {
+        ToolbarConfiguration.globalCommands.value
+            .filter { it.id == command.id }
+            .forEach { ToolbarConfiguration.removeGlobalToolbarCommand(it) }
+        CommandProvider.getForId(command.id)?.let { CommandProvider.unregisterCommand(it) }
+    }
+
     override fun onLoad() {
+        removeStale()
         CommandProvider.registerCommand(command)
         ToolbarConfiguration.removeGlobalToolbarCommand(BUILT_IN)
         ToolbarConfiguration.addGlobalToolbarCommand(command, index = 1)
