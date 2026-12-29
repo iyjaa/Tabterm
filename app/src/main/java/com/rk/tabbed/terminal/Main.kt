@@ -1,5 +1,7 @@
 package com.rk.tabbed.terminal
 
+import android.app.Activity
+import android.os.Bundle
 import androidx.annotation.Keep
 import com.rk.activities.main.MainActivity
 import com.rk.commands.ActionContext
@@ -26,7 +28,6 @@ class Main(context: ExtensionContext) : ExtensionAPI(context) {
     private var builtIn: Command? = null
 
     private val command = object : Command() {
-        
         override val id: String = BUILT_IN
 
         override fun getLabel(): String = "Terminal Tab"
@@ -35,18 +36,28 @@ class Main(context: ExtensionContext) : ExtensionAPI(context) {
 
         override fun execute(context: ActionContext) {
             if (com.rk.exec.isTerminalInstalled()) {
-                val tabManager = MainActivity.instance?.viewModel?.tabManager ?: return
-               
-                val used = tabManager.tabs.map { it.name }.toSet()
-                val number = generateSequence(1) { it + 1 }.first { "Tab $it" !in used }
-                tabManager.addTab(
-                    TerminalTab("Tab $number"),
-                    switchToTab = true,
-                    checkDuplicate = false,
-                )
+                openTab()
             } else {
                 builtIn?.perform(context)
             }
+        }
+    }
+
+    private fun openTab() {
+        val tabManager = MainActivity.instance?.viewModel?.tabManager ?: return
+        val used = tabManager.tabs.map { it.name }.toSet()
+        val number = generateSequence(1) { it + 1 }.first { "Tab $it" !in used }
+        tabManager.addTab(TerminalTab("Tab $number"), switchToTab = true, checkDuplicate = false)
+    }
+
+    override fun onActivityCreated(p0: Activity, p1: Bundle?) {
+        if (p0.javaClass.name != "com.rk.activities.terminal.Terminal") return
+        if (p1 != null || com.rk.exec.pendingCommand != null) return
+        if (!com.rk.exec.isTerminalInstalled()) return
+
+        p0.runOnUiThread {
+            p0.finish()
+            openTab()
         }
     }
 
