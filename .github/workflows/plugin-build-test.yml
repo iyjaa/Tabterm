@@ -41,7 +41,7 @@ jobs:
         run: ./compileDebug
         
       # Upload extension artifacts
-      - name: Upload ZIP
+      - name: Upload .xed
         uses: actions/upload-artifact@v4
         with:
           name: extension-build
