@@ -14,5 +14,5 @@
   "tags": ["terminal", "tab"],
   "repository": "https://github.com/iyjaa/Tabterm",
   "type": "extension",
-  "hasSettings": false,
+  "hasSettings": false
 }
