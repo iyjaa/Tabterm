@@ -10,6 +10,9 @@
     "github": "iyjaa"
   },
   "minAppVersion": 115,
+  "license": "Apache 2.0",
+  "tags": ["terminal", "tab"],
   "repository": "https://github.com/iyjaa/Tabterm",
-  "type": "extension"
+  "type": "extension",
+  "hasSettings": false,
 }
