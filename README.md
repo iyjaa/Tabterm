@@ -1,7 +1,7 @@
 # Tabterm
 
 This is a extension for xed-editor that adds tabbed terminal support in the app
-
+recreated from the Tabbed Terminal extension
 
 ## COMPILING FROM SOURCE
 
