@@ -39,11 +39,12 @@ import java.io.File
 import java.lang.ref.WeakReference
 import java.util.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableStateFlow
 
-class TerminalTab(val id: String = "Terminal", private val workDir: String? = null) : Tab() {
+class TerminalTab(private val sessionName: String, private val workDir: String? = null) : Tab() {
     override val name: String = "Terminal"
     override val icon: ImageVector = LucideTerminal
-    override val tabTitle: MutableState<String> = mutableStateOf(id)
+    override var title: String by mutableStateOf(sessionName)
 
     private var session: TerminalSession? = null
     internal var terminalView: TerminalView? = null
@@ -79,7 +80,7 @@ class TerminalTab(val id: String = "Terminal", private val workDir: String? = nu
             context.unbindService(serviceConnection)
         }
         // Terminate session when tab is closed
-        sessionBinder?.terminateSession(id)
+        sessionBinder?.terminateSession(sessionName)
     }
 
     private fun initTerminal() {
@@ -87,13 +88,13 @@ class TerminalTab(val id: String = "Terminal", private val workDir: String? = nu
         val activity = MainActivity.instance ?: return
         val client = TabTerminalClient(WeakReference(this))
         
-        val existingSession = binder.getSession(id)
+        val existingSession = binder.getSession(sessionName)
         if (existingSession != null) {
             session = existingSession
             session?.updateTerminalSessionClient(client)
         } else {
             // Reusing refactored MkSession.createSession which now takes Context
-            val (newSession, pwd) = MkSession.createSession(context = activity, sessionClient = client, sessionId = id)
+            val (newSession, pwd) = MkSession.createSession(context = activity, sessionClient = client, sessionId = sessionName)
 
             session = newSession
             // Register the session in the background service to keep it alive
@@ -114,17 +115,18 @@ class TerminalTab(val id: String = "Terminal", private val workDir: String? = nu
             // Access private sessions map in SessionService via reflection
             val sessionsField = service.javaClass.getDeclaredField("sessions").apply { isAccessible = true }
             @Suppress("UNCHECKED_CAST")
-            (sessionsField.get(service) as MutableMap<String, TerminalSession>)[id] = session
+            (sessionsField.get(service) as MutableMap<String, TerminalSession>)[sessionName] = session
             
-            // Access private sessionList in SessionService
-            val sessionListField = service.javaClass.getDeclaredField("sessionList").apply { isAccessible = true }
+            // Daftar sesi sekarang berupa StateFlow
+            val sessionListField = service.javaClass.getDeclaredField("_sessionList").apply { isAccessible = true }
             @Suppress("UNCHECKED_CAST")
-            (sessionListField.get(service) as MutableList<String>).add(id)
+            val sessionList = sessionListField.get(service) as MutableStateFlow<List<String>>
+            sessionList.value = sessionList.value + sessionName
             
             // Access private sessionWorkDirs in SessionService
             val sessionWorkDirsField = service.javaClass.getDeclaredField("sessionWorkDirs").apply { isAccessible = true }
             @Suppress("UNCHECKED_CAST")
-            (sessionWorkDirsField.get(service) as MutableMap<String, String>)[id] = pwd
+            (sessionWorkDirsField.get(service) as MutableMap<String, String>)[sessionName] = pwd
             
             // Update notification to show the new session count
             val updateNotificationMethod = service.javaClass.getDeclaredMethod("updateNotification").apply { isAccessible = true }
@@ -206,7 +208,7 @@ class TerminalTab(val id: String = "Terminal", private val workDir: String? = nu
 
 class TabTerminalClient(private val tabRef: WeakReference<TerminalTab>) : TerminalViewClient, TerminalSessionClient {
     override fun onTextChanged(changedSession: TerminalSession) { tabRef.get()?.terminalView?.onScreenUpdated() }
-    override fun onTitleChanged(changedSession: TerminalSession) { tabRef.get()?.tabTitle?.value = changedSession.title }
+    override fun onTitleChanged(changedSession: TerminalSession) { tabRef.get()?.let { tab -> changedSession.title?.let { tab.title = it } } }
     override fun onSessionFinished(finishedSession: TerminalSession) {}
     override fun onCopyTextToClipboard(session: TerminalSession, text: String) { ClipboardUtils.copyText("Terminal", text) }
     override fun onPasteTextFromClipboard(session: TerminalSession?) {
