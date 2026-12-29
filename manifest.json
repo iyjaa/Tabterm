@@ -1,15 +1,15 @@
 {
-  "$schema": "schema/schema.json",
-  "id": "com.rk.tabbed.terminal",
-  "name": "Tabbed Terminal (BETA)",
+  "$schema": "https://raw.githubusercontent.com/Xed-Editor/Xed-Schemas/main/extension.json",
+  "id": "com.iydev.iyjaa.term.tabterm",
+  "name": "Tabterm (BETA)",
   "mainClass": "com.rk.tabbed.terminal.Main",
-  "version": "1.0.1",
-  "description": "A plugin to add tabbed terminal support to Xed-Editor",
+  "version": "0.1.0",
+  "description": "Based on TabbedTerminal by RohitKushvaha01",
   "author": {
-    "displayName": "RohitKushvaha01",
-    "github": "RohitKushvaha01"
+    "displayName": "izra",
+    "github": "iyjaa"
   },
-  "minAppVersion": 93,
-  "maxAppVersion": 95,
-  "repository": "https://github.com/Xed-Editor/TabbedTerminal"
+  "minAppVersion": 115,
+  "repository": "https://github.com/iyjaa/Tabterm",
+  "type": "extension"
 }
