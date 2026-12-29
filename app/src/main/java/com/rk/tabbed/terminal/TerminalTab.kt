@@ -66,7 +66,6 @@ class TerminalTab(private val sessionName: String, private val workDir: String? 
     }
 
     override fun onTabAdded() {
-        // applicationContext tetap sama walaupun Activity dibuat ulang
         val context = MainActivity.instance?.applicationContext ?: return
         val intent = Intent(context, SessionService::class.java)
         isBound = context.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
@@ -74,7 +73,6 @@ class TerminalTab(private val sessionName: String, private val workDir: String? 
 
     override fun onTabRemoved() {
         scope.cancel()
-        // Matikan sesi dulu, baru lepas service
         sessionBinder?.terminateSession(sessionName)
         sessionBinder = null
 

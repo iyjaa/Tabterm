@@ -9,14 +9,25 @@ import com.rk.commands.ToolbarConfiguration
 import com.rk.extension.ExtensionAPI
 import com.rk.extension.ExtensionContext
 import com.rk.icons.Icon
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 private const val BUILT_IN = "global.terminal"
+private const val BUILT_IN_CLASS = "com.rk.commands.global.TerminalCommand"
+private const val OLD_ID = "tabbed_terminal"
 
 @Keep
 @Suppress("unused")
 class Main(context: ExtensionContext) : ExtensionAPI(context) {
+    private var scope: CoroutineScope? = null
+    private var builtIn: Command? = null
+
     private val command = object : Command() {
-        override val id: String = "tabbed_terminal"
+        
+        override val id: String = BUILT_IN
 
         override fun getLabel(): String = "Terminal Tab"
 
@@ -25,6 +36,7 @@ class Main(context: ExtensionContext) : ExtensionAPI(context) {
         override fun execute(context: ActionContext) {
             if (com.rk.exec.isTerminalInstalled()) {
                 val tabManager = MainActivity.instance?.viewModel?.tabManager ?: return
+               
                 val used = tabManager.tabs.map { it.name }.toSet()
                 val number = generateSequence(1) { it + 1 }.first { "Tab $it" !in used }
                 tabManager.addTab(
@@ -33,32 +45,54 @@ class Main(context: ExtensionContext) : ExtensionAPI(context) {
                     checkDuplicate = false,
                 )
             } else {
-                CommandProvider.getForId(BUILT_IN)?.perform(context)
+                builtIn?.perform(context)
             }
         }
     }
 
-    private fun removeStale() {
-        ToolbarConfiguration.globalCommands.value
-            .filter { it.id == command.id }
-            .forEach { ToolbarConfiguration.removeGlobalToolbarCommand(it) }
-        CommandProvider.getForId(command.id)?.let { CommandProvider.unregisterCommand(it) }
+    private fun isBuiltIn(other: Command) = other.javaClass.name == BUILT_IN_CLASS
+
+    private fun replaceInToolbar(list: List<Command>) {
+        val index = list.indexOfFirst { isBuiltIn(it) }
+        if (index < 0) return
+        builtIn = list[index]
+        ToolbarConfiguration.removeGlobalToolbarCommand(list[index])
+        ToolbarConfiguration.addGlobalToolbarCommand(command, index)
+    }
+
+    private fun replaceInCommands(list: List<Command>) {
+        val original = list.firstOrNull { isBuiltIn(it) } ?: return
+        builtIn = original
+        CommandProvider.unregisterCommand(original)
     }
 
     override fun onLoad() {
-        removeStale()
+        ToolbarConfiguration.globalCommands.value
+            .filter { it.id == OLD_ID || (it.id == BUILT_IN && !isBuiltIn(it)) }
+            .forEach { ToolbarConfiguration.removeGlobalToolbarCommand(it) }
+        CommandProvider.commandList.value
+            .filter { it.id == OLD_ID || (it.id == BUILT_IN && !isBuiltIn(it)) }
+            .forEach { CommandProvider.unregisterCommand(it) }
+        ToolbarConfiguration.removeEditorToolbarCommand(OLD_ID)
+        ToolbarConfiguration.addEditorToolbarCommand(BUILT_IN)
+
         CommandProvider.registerCommand(command)
-        ToolbarConfiguration.removeGlobalToolbarCommand(BUILT_IN)
-        ToolbarConfiguration.addGlobalToolbarCommand(command, index = 1)
-        ToolbarConfiguration.removeEditorToolbarCommand(BUILT_IN)
-        ToolbarConfiguration.addEditorToolbarCommand(command.id, index = 6)
+
+        val newScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+        newScope.launch { CommandProvider.commandList.collect { replaceInCommands(it) } }
+        newScope.launch { ToolbarConfiguration.globalCommands.collect { replaceInToolbar(it) } }
+        scope = newScope
     }
 
     override fun onDispose() {
+        scope?.cancel()
+        scope = null
+
         ToolbarConfiguration.removeGlobalToolbarCommand(command)
-        ToolbarConfiguration.removeEditorToolbarCommand(command.id)
         CommandProvider.unregisterCommand(command)
-        ToolbarConfiguration.addGlobalToolbarCommand(BUILT_IN, index = 1)
-        ToolbarConfiguration.addEditorToolbarCommand(BUILT_IN, index = 6)
+        builtIn?.let {
+            CommandProvider.registerCommand(it)
+            ToolbarConfiguration.addGlobalToolbarCommand(it, index = 1)
+        }
     }
 }
