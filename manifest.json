@@ -1,9 +1,9 @@
 {
   "$schema": "https://raw.githubusercontent.com/Xed-Editor/Xed-Schemas/main/extension.json",
   "id": "com.iydev.iyjaa.term.tabterm",
-  "name": "Tabterm (BETA)",
+  "name": "Tabterm",
   "mainClass": "com.rk.tabbed.terminal.Main",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Based on TabbedTerminal by RohitKushvaha01",
   "author": {
     "displayName": "izra",
