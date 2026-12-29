@@ -57,30 +57,33 @@ class TerminalTab(private val sessionName: String, private val workDir: String? 
     private val serviceConnection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
             sessionBinder = service as SessionService.SessionBinder
-            isBound = true
             initTerminal()
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {
-            isBound = false
             sessionBinder = null
         }
     }
 
     override fun onTabAdded() {
-        val context = MainActivity.instance ?: return
+        // applicationContext tetap sama walaupun Activity dibuat ulang
+        val context = MainActivity.instance?.applicationContext ?: return
         val intent = Intent(context, SessionService::class.java)
-        context.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
+        isBound = context.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
     }
 
     override fun onTabRemoved() {
         scope.cancel()
-        val context = MainActivity.instance ?: return
-        if (isBound) {
-            context.unbindService(serviceConnection)
-        }
-        // Terminate session when tab is closed
+        // Matikan sesi dulu, baru lepas service
         sessionBinder?.terminateSession(sessionName)
+        sessionBinder = null
+
+        val context = MainActivity.instance?.applicationContext ?: return
+        if (isBound) {
+            isBound = false
+            runCatching { context.unbindService(serviceConnection) }
+                .onFailure { logError("Gagal unbind service: ${it.message}") }
+        }
     }
 
     private fun initTerminal() {
