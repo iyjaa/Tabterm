@@ -200,7 +200,7 @@ tasks.register<Zip>("createFinalZip") {
     val readmeFile = File(rootDir, "README.md")
     val changelogFile = File(rootDir, "CHANGELOG.md")
 
-    archiveFileName.set("$extensionName.zip")
+    archiveFileName.set("$extensionName.xed")
 
     from(apk) { into("") }
     from(manifest) { into("") }
