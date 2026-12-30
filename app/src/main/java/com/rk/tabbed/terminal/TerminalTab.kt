@@ -43,7 +43,8 @@ class TerminalTab(private val sessionName: String, private val workDir: String? 
     override val icon: ImageVector = LucideTerminal
     override var title: String by mutableStateOf(sessionName)
 
-    private var session: TerminalSession? = null
+    // Compose state, so the extra keys reconnect once the session is ready
+    private var session: TerminalSession? by mutableStateOf(null)
     internal var terminalView: TerminalView? = null
     internal var virtualKeysView: VirtualKeysView? = null
 
@@ -71,15 +72,22 @@ class TerminalTab(private val sessionName: String, private val workDir: String? 
 
     override fun onTabRemoved() {
         scope.cancel()
-        sessionBinder?.terminateSession(sessionName)
+        // If registering with the service failed, it cannot stop the shell for us
+        val registered = sessionBinder?.getSession(sessionName) != null
+        if (registered) sessionBinder?.terminateSession(sessionName) else session?.finishIfRunning()
+        session = null
         sessionBinder = null
 
         val context = MainActivity.instance?.applicationContext ?: return
         if (isBound) {
             isBound = false
             runCatching { context.unbindService(serviceConnection) }
-                .onFailure { logError("Gagal unbind service: ${it.message}") }
+                .onFailure { logError("Failed to unbind service: ${it.message}") }
         }
+    }
+
+    internal fun close() {
+        MainActivity.instance?.viewModel?.tabManager?.removeTab(this)
     }
 
     private fun initTerminal() {
@@ -127,7 +135,7 @@ class TerminalTab(private val sessionName: String, private val workDir: String? 
                 (sessionsField.get(service) as MutableMap<String, TerminalSession>)[sessionName] =
                     session
 
-                // Daftar sesi sekarang berupa StateFlow
+                // The session list is a StateFlow
                 val sessionListField =
                     service.javaClass.getDeclaredField("_sessionList").apply { isAccessible = true }
                 @Suppress("UNCHECKED_CAST")
@@ -191,7 +199,6 @@ class TerminalTab(private val sessionName: String, private val workDir: String? 
 
                         post {
                             requestFocus()
-                            keepScreenOn = true
                         }
                     }
                 },
@@ -265,7 +272,11 @@ class TabTerminalClient(private val tabRef: WeakReference<TerminalTab>) :
         tabRef.get()?.let { tab -> changedSession.title?.let { tab.title = it } }
     }
 
-    override fun onSessionFinished(finishedSession: TerminalSession) {}
+    // Close on a clean exit. After an error the tab stays so the output can be read.
+    override fun onSessionFinished(finishedSession: TerminalSession) {
+        tabRef.get()?.terminalView?.onScreenUpdated()
+        if (finishedSession.exitStatus == 0) tabRef.get()?.close()
+    }
 
     override fun onCopyTextToClipboard(session: TerminalSession, text: String) {
         ClipboardUtils.copyText("Terminal", text)
@@ -345,7 +356,12 @@ class TabTerminalClient(private val tabRef: WeakReference<TerminalTab>) :
 
     override fun copyModeChanged(copyMode: Boolean) {}
 
-    override fun onKeyDown(keyCode: Int, e: KeyEvent, session: TerminalSession): Boolean = false
+    // Enter closes a tab whose shell has already ended
+    override fun onKeyDown(keyCode: Int, e: KeyEvent, session: TerminalSession): Boolean {
+        if (keyCode != KeyEvent.KEYCODE_ENTER || session.isRunning) return false
+        tabRef.get()?.close()
+        return true
+    }
 
     override fun onKeyUp(keyCode: Int, e: KeyEvent): Boolean = false
 
@@ -363,8 +379,12 @@ class TabTerminalClient(private val tabRef: WeakReference<TerminalTab>) :
     override fun readFnKey(): Boolean =
         tabRef.get()?.virtualKeysView?.readSpecialButton(SpecialButton.FN, true) ?: false
 
-    override fun onCodePoint(codePoint: Int, ctrlDown: Boolean, session: TerminalSession): Boolean =
-        false
+    // The soft keyboard sends Enter as a code point instead of a key event
+    override fun onCodePoint(codePoint: Int, ctrlDown: Boolean, session: TerminalSession): Boolean {
+        if (codePoint != '\r'.code || session.isRunning) return false
+        tabRef.get()?.close()
+        return true
+    }
 
     override fun onEmulatorSet() {
         tabRef.get()?.terminalView?.setTerminalCursorBlinkerState(true, true)

@@ -1,45 +1,47 @@
+<p align="center">
+  <img src="icon.png" width="96" alt="Tabterm icon">
+</p>
+
 # Tabterm
 
-This is a extension for xed-editor that adds tabbed terminal support in the app
-recreated from the Tabbed Terminal extension
+Terminal tabs inside Xed-Editor, next to your code. Recreated from the Tabbed Terminal extension by RohitKushvaha01.
 
-## Known limitation
+## Features
 
-Right after Xed-Editor starts, tapping Terminal may open the built-in
-terminal instead of a tab. Xed loads extensions in the background after
-the app has started, and the extension cannot change anything until it
-is loaded. Wait a few seconds, then tap Terminal again.
+- Open several terminal sessions as editor tabs (Tab 1, Tab 2, ...)
+- Replaces the built-in **Terminal** button
+- Uses your Xed terminal font, font size, cursor style, theme colors, and extra keys
+- Pinch to zoom the text
+- A tab closes when its shell exits cleanly
 
-The welcome screen may also keep showing the old label or icon until it
-is redrawn.
+## Requirements
 
-## COMPILING FROM SOURCE
+- Xed-Editor with version code 115 or newer
+- The Xed terminal already installed (open the built-in terminal once)
 
-### 1. Clone the Template
+## Usage
 
-```bash
-git clone https://github.com/iyjaa/Taberm Ekstension-Template
-cd Extension-Template
-```
+1. Tap **Terminal** to open a new tab.
+2. Type `exit` to end the session, or close the tab.
 
-### 3. Build the Extension
+If the shell ends with an error, the tab stays open. Press Enter to close it.
 
-To build the extension in **debug mode**, run:
+## Known limitations
 
-```bash
+Right after Xed-Editor starts, tapping Terminal may open the built-in terminal instead of a tab, because extensions load in the background. Wait a few seconds, then tap Terminal again.
+
+The welcome screen may keep showing the old label or icon until it is redrawn.
+
+## Building
+
+Requires JDK 21 and the Android SDK.
+
+```sh
 ./compileDebug
 ```
 
----
+The `.xed` file is written to the `output/` folder.
 
-### 4. Find the Output
+## License
 
-After a successful build, the extension package will be created here:
-
-```
-output/YourExtensionName.zip
-```
-
-This ZIP file is what you load into **Xed-Editor** as a extension.
-
-This includes guides, API references, examples, and best practices for developing your extensions.
+[Apache License 2.0](LICENSE)
