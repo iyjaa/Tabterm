@@ -197,9 +197,7 @@ class TerminalTab(private val sessionName: String, private val workDir: String? 
                             attachSession(it)
                         }
 
-                        post {
-                            requestFocus()
-                        }
+                        post { requestFocus() }
                     }
                 },
                 modifier = Modifier.weight(1f),
