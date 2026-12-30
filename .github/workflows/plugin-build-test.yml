@@ -2,8 +2,6 @@ name: Extension Compile Test
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 */24 * * *"
   push:
     branches:
       - main

@@ -3,7 +3,7 @@
   "id": "com.iydev.iyjaa.term.tabterm",
   "name": "Tabterm",
   "mainClass": "com.rk.tabbed.terminal.Main",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "a tab extension for the terminal created to simplify the development process -Based on TabbedTerminal by RohitKushvaha01-",
   "author": {
     "displayName": "izra",
